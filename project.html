@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>StudyFlow Planner</title>
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Segoe UI, sans-serif;
+}
+
+body{
+background:linear-gradient(135deg,#4e4e7f,#6e79b8);
+min-height:100vh;
+color:white;
+}
+
+/* NAVBAR */
+
+nav{
+display:flex;
+justify-content:space-between;
+align-items:center;
+padding:20px 60px;
+}
+
+.logo{
+font-size:22px;
+font-weight:bold;
+}
+
+.nav-buttons button{
+margin-left:10px;
+padding:8px 18px;
+border:none;
+border-radius:20px;
+cursor:pointer;
+}
+
+.home{
+background:white;
+color:#333;
+}
+
+.logout{
+background:#00c896;
+color:white;
+}
+
+/* MAIN CARD */
+
+.container{
+background:white;
+color:#333;
+width:850px;
+margin:40px auto;
+padding:30px;
+border-radius:12px;
+box-shadow:0 10px 25px rgba(0,0,0,0.2);
+}
+
+/* INPUT SECTION */
+
+.inputs{
+margin-bottom:20px;
+}
+
+input,select{
+padding:10px;
+margin:6px;
+border:1px solid #ccc;
+border-radius:6px;
+}
+
+button{
+padding:10px 18px;
+margin:6px;
+border:none;
+border-radius:6px;
+background:#6e79b8;
+color:white;
+cursor:pointer;
+}
+
+button:hover{
+background:#5863a8;
+}
+
+/* SUBJECT LIST */
+
+.subject{
+background:#f4f6ff;
+padding:10px;
+margin:6px 0;
+border-radius:6px;
+display:flex;
+justify-content:space-between;
+align-items:center;
+}
+
+/* TABLE */
+
+table{
+width:100%;
+margin-top:20px;
+border-collapse:collapse;
+}
+
+th,td{
+padding:12px;
+border:1px solid #ddd;
+text-align:center;
+}
+
+th{
+background:#6e79b8;
+color:white;
+}
+
+td{
+background:#f9f9ff;
+}
+
+h2{
+margin-bottom:15px;
+}
+
+</style>
+</head>
+
+<body>
+
+<nav>
+
+<div class="logo">🎯 StudyFlow</div>
+
+<div class="nav-buttons">
+<button class="home" onclick="location.href='home.html'">Home</button>
+<button class="logout" onclick="logoutUser()">Logout</button>
+</div>
+
+</nav>
+
+<div class="container">
+
+<h2>Create Your Study Plan</h2>
+
+<div class="inputs">
+
+<input type="text" id="subjName" placeholder="Subject Name">
+
+<input type="number" id="subjHours" placeholder="Study Hours">
+
+<select id="subjTime">
+<option value="Morning">Morning</option>
+<option value="Afternoon">Afternoon</option>
+<option value="Evening">Evening</option>
+</select>
+
+<br>
+
+<button onclick="addSubject()">Add Subject</button>
+<button onclick="undoLast()">Undo</button>
+
+</div>
+
+<h3>Subjects</h3>
+
+<div id="subjectList"></div>
+
+<br>
+
+<button onclick="generateTimetable()">Auto Generate Timetable</button>
+<button onclick="clearTimetable()">Clear Schedule</button>
+
+<div id="timetableOutput"></div>
+
+</div>
+
+<script>
+
+/* STACK (Undo) */
+
+class Stack{
+
+constructor(){
+this.items=[];
+}
+
+push(item){
+this.items.push(JSON.parse(JSON.stringify(item)));
+}
+
+pop(){
+return this.items.pop();
+}
+
+isEmpty(){
+return this.items.length===0;
+}
+
+}
+
+/* MAX HEAP */
+
+class MaxHeap{
+
+constructor(){
+this.heap=[];
+}
+
+insert(node){
+
+this.heap.push(node);
+
+this.bubbleUp();
+
+}
+
+bubbleUp(){
+
+let index=this.heap.length-1;
+
+while(index>0){
+
+let parent=Math.floor((index-1)/2);
+
+if(this.heap[parent].priority>=this.heap[index].priority) break;
+
+[this.heap[parent],this.heap[index]]=[this.heap[index],this.heap[parent]];
+
+index=parent;
+
+}
+
+}
+
+extractMax(){
+
+if(this.heap.length===1) return this.heap.pop();
+
+let max=this.heap[0];
+
+this.heap[0]=this.heap.pop();
+
+this.bubbleDown();
+
+return max;
+
+}
+
+bubbleDown(){
+
+let index=0;
+
+while(true){
+
+let left=2*index+1;
+let right=2*index+2;
+let largest=index;
+
+if(left<this.heap.length && this.heap[left].priority>this.heap[largest].priority)
+
+largest=left;
+
+if(right<this.heap.length && this.heap[right].priority>this.heap[largest].priority)
+
+largest=right;
+
+if(largest===index) break;
+
+[this.heap[index],this.heap[largest]]=[this.heap[largest],this.heap[index]];
+
+index=largest;
+
+}
+
+}
+
+isEmpty(){
+return this.heap.length===0;
+}
+
+}
+
+let subjects=[];
+let undoStack=new Stack();
+
+function calculatePriority(hours,time){
+
+let weight=time==="Morning"?3:time==="Afternoon"?2:1;
+
+return hours*weight;
+
+}
+
+function addSubject(){
+
+let name=document.getElementById("subjName").value;
+let hours=parseInt(document.getElementById("subjHours").value);
+let time=document.getElementById("subjTime").value;
+
+if(!name || !hours){
+
+alert("Enter valid details");
+
+return;
+
+}
+
+undoStack.push(subjects);
+
+subjects.push({
+
+name,
+hours,
+time,
+priority:calculatePriority(hours,time)
+
+});
+
+updateSubjects();
+
+}
+
+function updateSubjects(){
+
+let list=document.getElementById("subjectList");
+
+list.innerHTML="";
+
+subjects.forEach((s,i)=>{
+
+list.innerHTML+=`
+
+<div class="subject">
+
+${s.name} (${s.hours}h)
+
+<button onclick="deleteSubject(${i})">Remove</button>
+
+</div>
+
+`;
+
+});
+
+}
+
+function deleteSubject(i){
+
+undoStack.push(subjects);
+
+subjects.splice(i,1);
+
+updateSubjects();
+
+}
+
+function undoLast(){
+
+if(undoStack.isEmpty()){
+
+alert("Nothing to undo");
+
+return;
+
+}
+
+subjects=undoStack.pop();
+
+updateSubjects();
+
+}
+
+function generateTimetable(){
+
+if(subjects.length===0){
+
+alert("Add subjects first");
+
+return;
+
+}
+
+let heap=new MaxHeap();
+
+subjects.forEach(s=>heap.insert({...s}));
+
+let days=["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+
+let timetable={};
+
+days.forEach(d=>timetable[d]=[]);
+
+let dayIndex=0;
+
+while(!heap.isEmpty()){
+
+let subject=heap.extractMax();
+
+while(subject.hours>0){
+
+timetable[days[dayIndex]].push(subject.name);
+
+subject.hours--;
+
+dayIndex=(dayIndex+1)%6;
+
+}
+
+}
+
+displayTimetable(timetable);
+
+}
+
+function displayTimetable(timetable){
+
+let html=`
+
+<h3>Weekly Timetable</h3>
+
+<table>
+
+<tr>
+<th>Day</th>
+<th>Subjects</th>
+</tr>
+
+`;
+
+for(let day in timetable){
+
+html+=`
+
+<tr>
+
+<td>${day}</td>
+
+<td>${timetable[day].join(", ") || "Break"}</td>
+
+</tr>
+
+`;
+
+}
+
+html+="</table>";
+
+document.getElementById("timetableOutput").innerHTML=html;
+
+}
+
+function clearTimetable(){
+
+subjects=[];
+
+document.getElementById("subjectList").innerHTML="";
+
+document.getElementById("timetableOutput").innerHTML="";
+
+}
+function logoutUser(){
+
+
+window.location.href="login.html";
+
+}
+</script>
+
+</body>
+</html>

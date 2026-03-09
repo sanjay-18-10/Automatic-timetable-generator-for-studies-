@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Login - StudyFlow</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --primary: #4e54c8;
+            --secondary: #8f94fb;
+            --dark: #2d3436;
+            --light: #f1f2f6;
+            --white: #ffffff;
+            --accent: #00b894;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background: #37384b;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .login-container {
+            background: var(--white);
+            padding: 40px;
+            border-radius: 20px;
+            width: 100%;
+            max-width: 400px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+            text-align: center;
+        }
+
+        .login-container h2 {
+            margin-bottom: 10px;
+            color: var(--primary);
+        }
+
+        .login-container p {
+            margin-bottom: 25px;
+            color: gray;
+            font-size: 0.9rem;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+
+        .input-group label {
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 12px;
+            margin-top: 5px;
+            border-radius: 10px;
+            border: 1px solid #ddd;
+        }
+
+        .remember {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.85rem;
+            margin-bottom: 20px;
+        }
+
+        .login-btn {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 10px;
+            background: var(--primary);
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .login-btn:hover {
+            background: #3b40a4;
+        }
+
+        .error {
+            color: red;
+            margin-bottom: 15px;
+            font-size: 0.85rem;
+        }
+
+        .signup-link {
+            margin-top: 20px;
+            font-size: 0.85rem;
+        }
+
+        .signup-link a {
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="login-container">
+        <h2>🎯 StudyFlow</h2>
+        <p>Login to continue to your Smart Planner</p>
+
+        <div id="errorMsg" class="error"></div>
+
+        <div class="input-group">
+            <label>Email</label>
+            <input type="email" id="email" placeholder="Enter your email">
+        </div>
+
+        <div class="input-group">
+            <label>Password</label>
+            <input type="password" id="password" placeholder="Enter your password">
+        </div>
+
+        <div class="remember">
+            <label>
+                <input type="checkbox" id="remember"> Remember Me
+            </label>
+            <a href="#" style="text-decoration:none; color:gray;">Forgot?</a>
+        </div>
+
+        <button class="login-btn" onclick="login()">Login</button>
+        
+
+        <div class="signup-link">
+            Don't have an account? <a href="signup.html">Sign Up</a>
+        </div>
+    </div>
+
+<script>
+
+   
+    function login(){
+    const email = document.getElementById("email").value.trim();
+    const password = document.getElementById("password").value.trim();
+
+    let users = JSON.parse(localStorage.getItem("users")) || [];
+
+    const validUser = users.find(
+        user => user.email === email && user.password === password
+    );
+
+    if(validUser){
+        localStorage.setItem("loggedInUser", email);
+        window.location.href = "Project.html";
+    }else{
+        alert("Invalid email or password");
+    }
+}
+function goSignup(){
+    window.location.href = "signup.html";
+}
+
+</script>
+
+</body>
+</html>

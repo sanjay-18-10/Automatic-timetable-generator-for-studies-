@@ -1,0 +1,145 @@
+:root{
+    --primary:#37384b;
+    --secondary:#8f94fb;
+    --dark:#2d3436;
+    --light:#f5f6fa;
+    --white:#ffffff;
+    --accent:#00b894;
+}
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+body{
+    font-family:'Inter',sans-serif;
+    background:linear-gradient(135deg,var(--primary),var(--secondary));
+    min-height:100vh;
+}
+
+/* NAVBAR */
+
+nav{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:20px 8%;
+    color:white;
+}
+
+.logo{
+    font-size:1.5rem;
+    font-weight:700;
+}
+
+.nav-buttons button{
+    padding:8px 18px;
+    margin-left:10px;
+    border:none;
+    border-radius:20px;
+    cursor:pointer;
+    font-weight:600;
+}
+
+.home-btn{
+    background:white;
+    color:var(--primary);
+}
+
+.logout-btn{
+    background:var(--accent);
+    color:white;
+}
+
+/* MAIN CONTAINER */
+
+.container{
+    display:flex;
+    justify-content:center;
+    margin-top:60px;
+}
+
+/* CARD */
+
+.card{
+    background:white;
+    width:700px;
+    padding:40px;
+    border-radius:15px;
+    box-shadow:0 10px 25px rgba(0,0,0,0.15);
+}
+
+.card h2{
+    color:var(--dark);
+    margin-bottom:20px;
+}
+
+/* INPUTS */
+
+input,select{
+    padding:12px;
+    margin:8px;
+    border-radius:8px;
+    border:1px solid #ccc;
+    width:180px;
+}
+
+/* BUTTONS */
+
+button{
+    padding:10px 20px;
+    margin:5px;
+    border:none;
+    border-radius:8px;
+    cursor:pointer;
+    font-weight:600;
+}
+
+.add-btn{
+    background:var(--accent);
+    color:white;
+}
+
+.undo-btn{
+    background:#6c7ae0;
+    color:white;
+}
+
+.generate-btn{
+    background:#6c7ae0;
+    color:white;
+}
+
+.clear-btn{
+    background:#e17055;
+    color:white;
+}
+
+/* SUBJECT LIST */
+
+#subjectList{
+    margin-top:15px;
+    color:var(--dark);
+}
+
+/* TABLE */
+
+table{
+    width:100%;
+    border-collapse:collapse;
+    margin-top:20px;
+}
+
+th,td{
+    border:1px solid #ddd;
+    padding:12px;
+    text-align:center;
+    color:var(--dark);
+}
+
+th{
+    background:var(--secondary);
+    color:white;
+}
